@@ -1,0 +1,98 @@
+@base_url=http://s-swe-srv.webta:3000
+@base_url_notes={{base_url}}/notes
+@content_type=application/json  
+
+### Serverlauffähigkeit überprüfen - Status
+# @name HealthCheck
+# =========================================
+GET {{base_url}}
+
+### Alle Notizen abfragen
+# @name getAllNotes
+# =========================================
+GET {{base_url_notes}}/
+
+### Neue Notiz erstellen
+# =========================================
+# @name createNote
+POST {{base_url_notes}}/
+Content-Type: {{content_type}}  
+
+{
+  "title": "Meine erste Notiz",
+  "description": "Das ist der Inhalt meiner ersten Notiz",
+  "topic": "Allgemein",
+  "labels": [
+    {"name":"test 99", "color": "red"},
+    {"name":"Dringend"}
+    ]
+}
+
+### NoteId für weitere Bearbeitung merken
+@noteId = {{createNote.response.body.id}}
+
+### Einzelne Notizen abfragen
+# @name getNoteById
+# =========================================
+GET {{base_url_notes}}/{{noteId}}
+
+### Notiz ändern bzw. aktualisieren
+# @name editNote
+# =========================================
+PATCH {{base_url_notes}}/{{noteId}}
+Content-Type: {{content_type}}
+
+{
+  "title": "Geänderte Notiz mit anderen Labels",
+  "description": "Das ist der Inhalt meiner ersten Notiz",
+  "topic": "Allgemein",
+  "labels": [
+    {"name":"test 27.01", "color": "red"},
+    {"name":"Egal"}
+    ]
+}
+
+### Notiz löschen
+# @name deleteNote
+# =========================================
+DELETE {{base_url_notes}}/{{noteId}} 
+
+
+
+### ----------| Testen der Labels |-----------
+
+### neues Label erstellen
+# @name createLabel
+# =========================================
+POST {{base_url_notes}}/{{noteId}}/labels
+Content-Type: {{content_type}}  
+
+[
+  {"name": "test5", "color":"green"},
+  {"name": "neu"}
+]
+
+### Label löschen
+# @name deleteLabel
+# =========================================
+DELETE {{base_url_notes}}/{{noteId}}/labels
+Content-Type: {{content_type}}  
+
+[
+  {"name": "test4"}
+]
+
+### Notiz mit Label aktualisieren
+# @name updateNoteWithLabel
+# =========================================
+PATCH {{base_url_notes}}/{{noteId}}
+Content-Type: {{content_type}}
+
+{
+  "title": "Meine erste Notiz (Nochmal geändert)",
+  "description": "Das ist der Inhalt meiner ersten Notiz, die weitere entwickelt worden ist",
+  "topic": "Allgemein",
+  "labels" : [
+    {"name": "test"}
+  ]  
+}
